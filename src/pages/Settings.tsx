@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { requestNotificationPermission, scheduleDailyReminder, cancelReminder, notificationsSupported } from '../lib/notifications'
+import { Card, Button, PageHeader, Input } from '../components/ui'
+import { Bell, BellOff } from 'lucide-react'
 
 export default function Settings() {
   const [enabled, setEnabled] = useState(false)
@@ -11,29 +13,22 @@ export default function Settings() {
   useEffect(() => {
     const saved = localStorage.getItem('reminder')
     if (saved) {
-      const { enabled: e, hour: h, minute: m } = JSON.parse(saved)
-      setEnabled(e)
-      setHour(h)
-      setMinute(m)
+      const { enabled: e, hour: h, minute: m, timerId: t } = JSON.parse(saved)
+      setEnabled(e); setHour(h); setMinute(m); setTimerId(t ?? null)
     }
   }, [])
 
   async function toggle() {
     if (!enabled) {
       const perm = await requestNotificationPermission()
-      if (perm !== 'granted') {
-        setStatus('Notification permission denied.')
-        return
-      }
+      if (perm !== 'granted') { setStatus('Notification permission denied.'); return }
       const id = scheduleDailyReminder(hour, minute, 'Time to log your daily recovery status.')
-      setTimerId(id)
-      setEnabled(true)
-      localStorage.setItem('reminder', JSON.stringify({ enabled: true, hour, minute }))
+      setTimerId(id); setEnabled(true)
+      localStorage.setItem('reminder', JSON.stringify({ enabled: true, hour, minute, timerId: id }))
       setStatus('Reminder scheduled.')
     } else {
       if (timerId) cancelReminder(timerId)
-      setTimerId(null)
-      setEnabled(false)
+      setTimerId(null); setEnabled(false)
       localStorage.setItem('reminder', JSON.stringify({ enabled: false, hour, minute }))
       setStatus('Reminder cancelled.')
     }
@@ -44,23 +39,27 @@ export default function Settings() {
   }
 
   return (
-    <div className="mx-auto max-w-md p-6">
-      <h1 className="mb-4 text-2xl font-bold">Settings</h1>
-      <div className="mb-3 flex items-center justify-between rounded bg-slate-800 p-3">
-        <span>Daily log reminder</span>
-        <button onClick={toggle} className={`rounded px-3 py-1 text-sm ${enabled ? 'bg-red-600' : 'bg-cyan-600'}`}>
-          {enabled ? 'Disable' : 'Enable'}
-        </button>
-      </div>
-      <div className="mb-3 flex gap-2">
-        <label className="text-sm">Hour
-          <input type="number" min={0} max={23} value={hour} onChange={(e) => setHour(+e.target.value)} className="ml-2 w-16 rounded bg-slate-800 p-1" />
-        </label>
-        <label className="text-sm">Minute
-          <input type="number" min={0} max={59} value={minute} onChange={(e) => setMinute(+e.target.value)} className="ml-2 w-16 rounded bg-slate-800 p-1" />
-        </label>
-      </div>
-      {status && <p className="text-sm text-slate-400">{status}</p>}
+    <div className="mx-auto max-w-md p-5">
+      <PageHeader title="Settings" subtitle="Preferences and reminders" />
+      <Card>
+        <div className="mb-4 flex items-center justify-between">
+          <div className="flex items-center gap-2 font-semibold"><Bell size={18} /> Daily log reminder</div>
+          <Button variant={enabled ? 'danger' : 'primary'} onClick={toggle} className="px-3 py-1.5 text-sm">
+            {enabled ? <><BellOff size={14} /> Disable</> : <><Bell size={14} /> Enable</>}
+          </Button>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="label">Hour (0-23)</label>
+            <Input type="number" min={0} max={23} value={hour} onChange={(e) => setHour(+e.target.value)} />
+          </div>
+          <div>
+            <label className="label">Minute (0-59)</label>
+            <Input type="number" min={0} max={59} value={minute} onChange={(e) => setMinute(+e.target.value)} />
+          </div>
+        </div>
+        {status && <p className="mt-3 text-sm text-slate-400">{status}</p>}
+      </Card>
     </div>
   )
 }
