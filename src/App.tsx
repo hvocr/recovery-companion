@@ -5,6 +5,7 @@ import Onboarding from './pages/Onboarding'
 import Dashboard from './pages/Dashboard'
 import LogEntry from './pages/LogEntry'
 import Scanner from './pages/Scanner'
+import Settings from './pages/Settings'
 
 import { firebaseConfigured } from './lib/firebase'
 
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="/onboard" element={user ? <Onboarding /> : <Navigate to="/login" replace />} />
           <Route path="/log" element={user ? <LogEntry /> : <Navigate to="/login" replace />} />
           <Route path="/scan" element={user ? <Scanner /> : <Navigate to="/login" replace />} />
+          <Route path="/settings" element={user ? <Settings /> : <Navigate to="/login" replace />} />
           <Route path="/" element={user ? <Dashboard /> : <Navigate to="/login" replace />} />
         </Routes>
       </div>
