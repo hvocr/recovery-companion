@@ -8,6 +8,8 @@ import Scanner from './pages/Scanner'
 
 import { firebaseConfigured } from './lib/firebase'
 
+import BottomNav from './components/BottomNav'
+
 export default function App() {
   const { user, loading } = useAuth()
   if (!firebaseConfigured) {
@@ -25,13 +27,16 @@ export default function App() {
   if (loading) return <div className="flex min-h-screen items-center justify-center">Loading…</div>
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
-        <Route path="/onboard" element={user ? <Onboarding /> : <Navigate to="/login" replace />} />
-        <Route path="/log" element={user ? <LogEntry /> : <Navigate to="/login" replace />} />
-        <Route path="/scan" element={user ? <Scanner /> : <Navigate to="/login" replace />} />
-        <Route path="/" element={user ? <Dashboard /> : <Navigate to="/login" replace />} />
-      </Routes>
+      <div className="mx-auto max-w-md pb-16">
+        <Routes>
+          <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
+          <Route path="/onboard" element={user ? <Onboarding /> : <Navigate to="/login" replace />} />
+          <Route path="/log" element={user ? <LogEntry /> : <Navigate to="/login" replace />} />
+          <Route path="/scan" element={user ? <Scanner /> : <Navigate to="/login" replace />} />
+          <Route path="/" element={user ? <Dashboard /> : <Navigate to="/login" replace />} />
+        </Routes>
+      </div>
+      {user && <BottomNav />}
     </BrowserRouter>
   )
 }

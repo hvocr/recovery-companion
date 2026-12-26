@@ -4,6 +4,7 @@ import { signOut } from 'firebase/auth'
 import { auth } from '../lib/firebase'
 import { getProfile, getRecentDays, getFlags, acknowledgeFlag } from '../lib/db'
 import type { Flag } from '../types'
+import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar, CartesianGrid } from 'recharts'
 
 export default function Dashboard() {
   const nav = useNavigate()
@@ -12,6 +13,7 @@ export default function Dashboard() {
   const [days, setDays] = useState<Awaited<ReturnType<typeof getRecentDays>>>([])
   const [flags, setFlags] = useState<Flag[]>([])
   const [avgAdherence, setAvgAdherence] = useState(0)
+  const [chartData, setChartData] = useState<{ date: string; med: number; pain: number }[]>([])
 
   useEffect(() => {
     async function load() {
@@ -25,6 +27,7 @@ export default function Dashboard() {
       setDays(ds)
       setFlags(fs.filter((f) => !f.acknowledged))
       if (ds.length) setAvgAdherence(Math.round(ds.reduce((a, d) => a + d.medAdherence, 0) / ds.length))
+      setChartData([...ds].reverse().map((d) => ({ date: d.date.slice(5), med: d.medAdherence, pain: d.pain })))
     }
     load()
   }, [])
@@ -79,6 +82,38 @@ export default function Dashboard() {
             <button onClick={() => ack(f.id)} className="mt-1 text-xs text-cyan-400">Acknowledge</button>
           </div>
         ))}
+      </section>
+      <section className="mb-4">
+        <h2 className="mb-2 text-lg font-semibold">Trends (14 days)</h2>
+        {chartData.length === 0 && <p className="text-sm text-slate-400">No data yet.</p>}
+        {chartData.length > 0 && (
+          <>
+            <div className="mb-3 rounded bg-slate-800 p-2">
+              <div className="mb-1 text-xs text-slate-400">Medication adherence %</div>
+              <ResponsiveContainer width="100%" height={140}>
+                <LineChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+                  <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#94a3b8' }} />
+                  <YAxis domain={[0, 100]} tick={{ fontSize: 10, fill: '#94a3b8' }} />
+                  <Tooltip />
+                  <Line type="monotone" dataKey="med" stroke="#22d3ee" strokeWidth={2} dot={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="rounded bg-slate-800 p-2">
+              <div className="mb-1 text-xs text-slate-400">Pain level</div>
+              <ResponsiveContainer width="100%" height={140}>
+                <BarChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+                  <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#94a3b8' }} />
+                  <YAxis domain={[0, 10]} tick={{ fontSize: 10, fill: '#94a3b8' }} />
+                  <Tooltip />
+                  <Bar dataKey="pain" fill="#f87171" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </>
+        )}
       </section>
       <section>
         <h2 className="mb-2 text-lg font-semibold">Recent days</h2>
