@@ -48,7 +48,7 @@ export default function Dashboard() {
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-2xl font-bold">Hi {profileName}</h1>
         <button
-          onClick={async () => { await signOut(auth); nav('/login') }}
+          onClick={async () => { if (auth) await signOut(auth); nav('/login') }}
           className="text-sm text-slate-400"
         >
           Sign out

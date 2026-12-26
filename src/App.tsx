@@ -6,8 +6,22 @@ import Dashboard from './pages/Dashboard'
 import LogEntry from './pages/LogEntry'
 import Scanner from './pages/Scanner'
 
+import { firebaseConfigured } from './lib/firebase'
+
 export default function App() {
   const { user, loading } = useAuth()
+  if (!firebaseConfigured) {
+    return (
+      <div className="mx-auto max-w-md p-6">
+        <h1 className="mb-2 text-2xl font-bold">Recovery Companion</h1>
+        <p className="mb-3 text-sm text-slate-300">
+          Firebase is not configured. To enable login and sync, add your Firebase keys to <code>.env.local</code>
+          (see <code>.env.example</code>), then restart the dev server.
+        </p>
+        <p className="text-xs text-slate-500">The app will run in offline/demo mode without auth.</p>
+      </div>
+    )
+  }
   if (loading) return <div className="flex min-h-screen items-center justify-center">Loading…</div>
   return (
     <BrowserRouter>
