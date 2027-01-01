@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { saveScan } from '../lib/db'
 import { startBarcodeScan, buildScanLog } from '../lib/scan'
 import { identifyFood } from '../lib/vision'
-import { Card, Button, PageHeader } from '../components/ui'
-import { Camera, Loader2 } from 'lucide-react'
+import { Box, Card, Button, Typography, CircularProgress, Alert, LinearProgress } from '@mui/material'
+import { CameraAlt, CheckCircle } from '@mui/icons-material'
 
 export default function Scanner() {
   const nav = useNavigate()
@@ -53,31 +53,45 @@ export default function Scanner() {
   }
 
   return (
-    <div className="mx-auto max-w-md p-5">
-      <PageHeader title="Scan" subtitle="Barcode or food photo" />
-      <div className="mb-3 flex gap-2">
-        <Button variant={type === 'medicine' ? 'primary' : 'ghost'} onClick={() => setType('medicine')} className="flex-1">Medicine</Button>
-        <Button variant={type === 'food' ? 'primary' : 'ghost'} onClick={() => setType('food')} className="flex-1">Food</Button>
-      </div>
-      <Card className="overflow-hidden p-0">
-        <video ref={videoRef} className="aspect-video w-full bg-black" autoPlay muted playsInline />
-        <div className="p-3 text-center text-sm text-slate-400">
-          {scanning ? 'Scanning barcode…' : result ? <span className="text-green-400">Barcode: {result}</span> : 'Point camera at a barcode'}
-        </div>
+    <Box sx={{ maxWidth: 480, mx: 'auto', p: 2 }}>
+      <Typography variant="h5" sx={{ fontWeight: 600, mb: 0.5 }}>Scan</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Barcode or food photo</Typography>
+      <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
+        <Button variant={type === 'medicine' ? 'contained' : 'outlined'} onClick={() => setType('medicine')} sx={{ flex: 1, borderRadius: 6 }}>Medicine</Button>
+        <Button variant={type === 'food' ? 'contained' : 'outlined'} onClick={() => setType('food')} sx={{ flex: 1, borderRadius: 6 }}>Food</Button>
+      </Box>
+      <Card sx={{ overflow: 'hidden', mb: 2 }}>
+        <Box component="video" ref={videoRef} autoPlay muted playsInline sx={{ width: '100%', aspectRatio: '16/9', bgcolor: 'black', display: 'block' }} />
+        <Box sx={{ p: 2, textAlign: 'center' }}>
+          {scanning ? <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}><CircularProgress size={16} /> Scanning barcode…</Box>
+            : result ? <Typography color="success.main">Barcode: {result}</Typography>
+            : <Typography variant="body2" color="text.secondary">Point camera at a barcode</Typography>}
+        </Box>
       </Card>
 
-      <Card className="mt-4">
-        <div className="mb-2 flex items-center gap-2 font-semibold"><Camera size={16} /> Food photo (AI)</div>
-        <input ref={fileRef} type="file" accept="image/*" capture="environment" onChange={onPhoto} className="text-sm text-slate-300" />
-        {identifying && <div className="mt-2 flex items-center gap-2 text-sm text-slate-400"><Loader2 className="animate-spin" size={14} /> Identifying…</div>}
-        {photoResult && <p className="mt-2 text-sm text-green-400">{photoResult}</p>}
+      <Card sx={{ p: 2, mb: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+          <CameraAlt fontSize="small" />
+          <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>Food photo (AI)</Typography>
+        </Box>
+        <Button variant="outlined" component="label" fullWidth sx={{ borderRadius: 6 }}>
+          <CameraAlt sx={{ mr: 1 }} /> Choose photo
+          <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={onPhoto} />
+        </Button>
+        {identifying && <LinearProgress sx={{ mt: 2 }} />}
+        {photoResult && (
+          <Box sx={{ mt: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+            <CheckCircle color="success" fontSize="small" />
+            <Typography variant="body2" color="success.main">{photoResult}</Typography>
+          </Box>
+        )}
       </Card>
 
-      {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
-      <div className="mt-4 flex gap-2">
-        <Button variant="ghost" onClick={() => nav('/log')} className="flex-1">Back to log</Button>
-        <Button variant="ghost" onClick={() => nav('/')} className="flex-1">Dashboard</Button>
-      </div>
-    </div>
+      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      <Box sx={{ display: 'flex', gap: 1 }}>
+        <Button variant="outlined" onClick={() => nav('/log')} sx={{ flex: 1, borderRadius: 6 }}>Back to log</Button>
+        <Button variant="outlined" onClick={() => nav('/')} sx={{ flex: 1, borderRadius: 6 }}>Dashboard</Button>
+      </Box>
+    </Box>
   )
 }

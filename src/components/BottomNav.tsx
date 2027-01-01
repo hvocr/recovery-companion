@@ -1,31 +1,25 @@
-import { NavLink } from 'react-router-dom'
-import { useOnlineStatus } from '../hooks/useOnlineStatus'
+import { BottomNavigation, BottomNavigationAction, Paper } from '@mui/material'
+import { Home, EditNote, QrCodeScanner, Settings as SettingsIcon } from '@mui/icons-material'
+import { useNavigate, useLocation } from 'react-router-dom'
 
 const items = [
-  { to: '/', label: 'Home' },
-  { to: '/log', label: 'Log' },
-  { to: '/scan', label: 'Scan' },
-  { to: '/settings', label: 'Settings' },
+  { to: '/', label: 'Home', icon: <Home /> },
+  { to: '/log', label: 'Log', icon: <EditNote /> },
+  { to: '/scan', label: 'Scan', icon: <QrCodeScanner /> },
+  { to: '/settings', label: 'Settings', icon: <SettingsIcon /> },
 ]
 
 export default function BottomNav() {
-  const online = useOnlineStatus()
+  const nav = useNavigate()
+  const loc = useLocation()
+  const idx = items.findIndex((i) => i.to === loc.pathname)
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-10 border-t border-slate-800 bg-slate-950/95 backdrop-blur">
-      <div className="mx-auto flex max-w-md items-center justify-around py-2">
+    <Paper sx={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 10 }} elevation={3}>
+      <BottomNavigation value={idx === -1 ? 0 : idx} onChange={(_, v) => nav(items[v].to)} showLabels>
         {items.map((i) => (
-          <NavLink
-            key={i.to}
-            to={i.to}
-            className={({ isActive }) =>
-              `px-3 py-1 text-sm ${isActive ? 'text-cyan-400 font-semibold' : 'text-slate-400'}`
-            }
-          >
-            {i.label}
-          </NavLink>
+          <BottomNavigationAction key={i.to} label={i.label} icon={i.icon} />
         ))}
-        <span className={`h-2 w-2 rounded-full ${online ? 'bg-green-400' : 'bg-red-400'}`} title={online ? 'Online' : 'Offline'} />
-      </div>
-    </nav>
+      </BottomNavigation>
+    </Paper>
   )
 }

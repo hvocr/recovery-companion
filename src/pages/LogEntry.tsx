@@ -4,8 +4,8 @@ import { saveDailyLog, getDailyLog, saveFlag, getPlan } from '../lib/db'
 import { evaluateDay, todayKey } from '../lib/twin'
 import { createVoiceRecognizer, isVoiceSupported } from '../lib/voice'
 import type { DailyLog } from '../types'
-import { Card, Button, Input, Textarea, Select, PageHeader } from '../components/ui'
-import { Mic, MicOff, Save, Heart, Pill, Moon, Footprints, Utensils, Smile } from 'lucide-react'
+import { Box, Card, CardContent, TextField, Button, Typography, Slider, Select, MenuItem, FormControl, InputLabel, Alert, CircularProgress } from '@mui/material'
+import { Mic, MicOff, Save, Favorite, Medication, NightsStay, DirectionsWalk, Restaurant, SentimentSatisfied } from '@mui/icons-material'
 
 const LANGUAGES = [
   { code: 'en-US', label: 'English' },
@@ -47,10 +47,7 @@ export default function LogEntry() {
       if (isFinal) setNotes((n) => (n ? n + ' ' : '') + text)
     }, (m) => setError(m))
     if (listening) { rec.stop(); setListening(false) }
-    else {
-      rec.start(); setListening(true)
-      setTimeout(() => { rec.stop(); setListening(false) }, 15000)
-    }
+    else { rec.start(); setListening(true); setTimeout(() => { rec.stop(); setListening(false) }, 15000) }
   }
 
   async function submit(e: React.FormEvent) {
@@ -72,68 +69,62 @@ export default function LogEntry() {
     }
   }
 
-  const slider = (label: string, icon: React.ReactNode, value: number, set: (n: number) => void, min: number, max: number) => (
-    <div>
-      <div className="mb-1 flex items-center justify-between text-sm text-slate-300">
-        <span className="flex items-center gap-2">{icon}{label}</span>
-        <span className="font-semibold text-cyan-400">{value}</span>
-      </div>
-      <input type="range" min={min} max={max} value={value} onChange={(e) => set(+e.target.value)} className="w-full accent-cyan-500" />
-    </div>
-  )
-
   return (
-    <div className="mx-auto max-w-md p-5">
-      <PageHeader title="Daily log" subtitle={today} />
+    <Box sx={{ maxWidth: 480, mx: 'auto', p: 2 }}>
+      <Typography variant="h5" sx={{ fontWeight: 600, mb: 0.5 }}>Daily log</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{today}</Typography>
       <Card>
-        <form onSubmit={submit} className="flex flex-col gap-4">
-          {slider('Health score', <Heart size={14} />, healthScore, setHealthScore, 0, 100)}
-          <div>
-            <label className="label"><Pill size={14} className="inline mr-1" />Medication adherence (%)</label>
-            <Input type="number" min={0} max={100} value={medAdherence} onChange={(e) => setMedAdherence(+e.target.value)} />
-          </div>
-          {slider('Pain level', <Heart size={14} />, pain, setPain, 0, 10)}
-          <div>
-            <label className="label"><Moon size={14} className="inline mr-1" />Sleep (hours)</label>
-            <Input type="number" step={0.5} value={sleepHours} onChange={(e) => setSleepHours(+e.target.value)} />
-          </div>
-          <div>
-            <label className="label"><Footprints size={14} className="inline mr-1" />Steps</label>
-            <Input type="number" value={steps} onChange={(e) => setSteps(+e.target.value)} />
-          </div>
-          <div>
-            <label className="label"><Utensils size={14} className="inline mr-1" />Meals</label>
-            <Input type="number" value={mealsCount} onChange={(e) => setMealsCount(+e.target.value)} />
-          </div>
-          {slider('Mood score', <Smile size={14} />, moodScore, setMoodScore, 0, 10)}
-          <div>
-            <label className="label">Mood</label>
-            <Select value={mood} onChange={(e) => setMood(e.target.value)}>
-              <option value="great">Great</option>
-              <option value="good">Good</option>
-              <option value="okay">Okay</option>
-              <option value="low">Low</option>
-              <option value="bad">Bad</option>
-            </Select>
-          </div>
-          <div className="flex items-center gap-2">
-            <Select value={lang} onChange={(e) => setLang(e.target.value)} className="w-32">
-              {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
-            </Select>
-            <Button type="button" variant={listening ? 'danger' : 'ghost'} onClick={toggleVoice} className="flex-1">
-              {listening ? <><MicOff size={16} /> Stop voice</> : <><Mic size={16} /> Voice input</>}
+        <CardContent>
+          <Box component="form" onSubmit={submit} sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+            <Box>
+              <Typography variant="body2" sx={{ mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}><Favorite fontSize="small" /> Health score: {healthScore}</Typography>
+              <Slider value={healthScore} onChange={(_, v) => setHealthScore(v as number)} min={0} max={100} />
+            </Box>
+            <TextField label="Medication adherence (%)" type="number" value={medAdherence} onChange={(e) => setMedAdherence(+e.target.value)}
+              slotProps={{ input: { startAdornment: <Medication fontSize="small" sx={{ mr: 1, color: 'text.secondary' }} /> } }} />
+            <Box>
+              <Typography variant="body2" sx={{ mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}><Favorite fontSize="small" /> Pain level: {pain}</Typography>
+              <Slider value={pain} onChange={(_, v) => setPain(v as number)} min={0} max={10} />
+            </Box>
+            <TextField label="Sleep (hours)" type="number" value={sleepHours} onChange={(e) => setSleepHours(+e.target.value)}
+              slotProps={{ input: { startAdornment: <NightsStay fontSize="small" sx={{ mr: 1, color: 'text.secondary' }} /> } }} />
+            <TextField label="Steps" type="number" value={steps} onChange={(e) => setSteps(+e.target.value)}
+              slotProps={{ input: { startAdornment: <DirectionsWalk fontSize="small" sx={{ mr: 1, color: 'text.secondary' }} /> } }} />
+            <TextField label="Meals" type="number" value={mealsCount} onChange={(e) => setMealsCount(+e.target.value)}
+              slotProps={{ input: { startAdornment: <Restaurant fontSize="small" sx={{ mr: 1, color: 'text.secondary' }} /> } }} />
+            <Box>
+              <Typography variant="body2" sx={{ mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}><SentimentSatisfied fontSize="small" /> Mood score: {moodScore}</Typography>
+              <Slider value={moodScore} onChange={(_, v) => setMoodScore(v as number)} min={0} max={10} />
+            </Box>
+            <FormControl fullWidth>
+              <InputLabel>Mood</InputLabel>
+              <Select value={mood} label="Mood" onChange={(e) => setMood(e.target.value)}>
+                <MenuItem value="great">Great</MenuItem>
+                <MenuItem value="good">Good</MenuItem>
+                <MenuItem value="okay">Okay</MenuItem>
+                <MenuItem value="low">Low</MenuItem>
+                <MenuItem value="bad">Bad</MenuItem>
+              </Select>
+            </FormControl>
+            <Box sx={{ display: 'flex', gap: 1 }}>
+              <FormControl sx={{ minWidth: 120 }}>
+                <InputLabel>Lang</InputLabel>
+                <Select value={lang} label="Lang" onChange={(e) => setLang(e.target.value)}>
+                  {LANGUAGES.map((l) => <MenuItem key={l.code} value={l.code}>{l.label}</MenuItem>)}
+                </Select>
+              </FormControl>
+              <Button variant={listening ? 'contained' : 'outlined'} color={listening ? 'error' : 'primary'} onClick={toggleVoice} sx={{ flex: 1, borderRadius: 6 }}>
+                {listening ? <><MicOff sx={{ mr: 1 }} /> Stop voice</> : <><Mic sx={{ mr: 1 }} /> Voice input</>}
+              </Button>
+            </Box>
+            <TextField label="Notes" value={notes} onChange={(e) => setNotes(e.target.value)} multiline rows={4} />
+            {error && <Alert severity="error">{error}</Alert>}
+            <Button variant="contained" type="submit" disabled={busy} fullWidth size="large" sx={{ borderRadius: 6 }}>
+              {busy ? <CircularProgress size={20} color="inherit" /> : <><Save sx={{ mr: 1 }} /> Save daily log</>}
             </Button>
-          </div>
-          <div>
-            <label className="label">Notes</label>
-            <Textarea placeholder="Notes / voice transcript" value={notes} onChange={(e) => setNotes(e.target.value)} rows={4} />
-          </div>
-          {error && <p className="text-sm text-red-400">{error}</p>}
-          <Button type="submit" disabled={busy} className="w-full">
-            <Save size={16} /> {busy ? 'Saving…' : 'Save daily log'}
-          </Button>
-        </form>
+          </Box>
+        </CardContent>
       </Card>
-    </div>
+    </Box>
   )
 }

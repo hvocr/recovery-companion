@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { requestNotificationPermission, scheduleDailyReminder, cancelReminder, notificationsSupported } from '../lib/notifications'
-import { Card, Button, PageHeader, Input } from '../components/ui'
-import { Bell, BellOff } from 'lucide-react'
+import { Box, Card, Button, Typography, TextField, Alert, Switch, FormControlLabel } from '@mui/material'
+import { Notifications, NotificationsOff, Palette } from '@mui/icons-material'
 
 export default function Settings() {
   const [enabled, setEnabled] = useState(false)
@@ -9,6 +9,7 @@ export default function Settings() {
   const [minute, setMinute] = useState(0)
   const [timerId, setTimerId] = useState<number | null>(null)
   const [status, setStatus] = useState('')
+  const [dark, setDark] = useState(() => localStorage.getItem('theme-mode') === 'dark')
 
   useEffect(() => {
     const saved = localStorage.getItem('reminder')
@@ -34,32 +35,47 @@ export default function Settings() {
     }
   }
 
+  function toggleTheme() {
+    const next = dark ? 'light' : 'dark'
+    setDark(!dark)
+    ;(window as any).__setThemeMode?.(next)
+  }
+
   if (!notificationsSupported()) {
-    return <div className="mx-auto max-w-md p-6"><p className="text-sm text-slate-400">Notifications not supported in this browser.</p></div>
+    return <Box sx={{ maxWidth: 480, mx: 'auto', p: 2 }}><Typography>Notifications not supported in this browser.</Typography></Box>
   }
 
   return (
-    <div className="mx-auto max-w-md p-5">
-      <PageHeader title="Settings" subtitle="Preferences and reminders" />
-      <Card>
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-2 font-semibold"><Bell size={18} /> Daily log reminder</div>
-          <Button variant={enabled ? 'danger' : 'primary'} onClick={toggle} className="px-3 py-1.5 text-sm">
-            {enabled ? <><BellOff size={14} /> Disable</> : <><Bell size={14} /> Enable</>}
+    <Box sx={{ maxWidth: 480, mx: 'auto', p: 2 }}>
+      <Typography variant="h5" sx={{ fontWeight: 600, mb: 0.5 }}>Settings</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Preferences and reminders</Typography>
+
+      <Card sx={{ p: 2, mb: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            {enabled ? <Notifications /> : <NotificationsOff />}
+            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>Daily log reminder</Typography>
+          </Box>
+          <Button variant={enabled ? 'outlined' : 'contained'} color={enabled ? 'error' : 'primary'} onClick={toggle} sx={{ borderRadius: 6 }}>
+            {enabled ? 'Disable' : 'Enable'}
           </Button>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="label">Hour (0-23)</label>
-            <Input type="number" min={0} max={23} value={hour} onChange={(e) => setHour(+e.target.value)} />
-          </div>
-          <div>
-            <label className="label">Minute (0-59)</label>
-            <Input type="number" min={0} max={59} value={minute} onChange={(e) => setMinute(+e.target.value)} />
-          </div>
-        </div>
-        {status && <p className="mt-3 text-sm text-slate-400">{status}</p>}
+        </Box>
+        <Box sx={{ display: 'flex', gap: 2 }}>
+          <TextField label="Hour (0-23)" type="number" value={hour} onChange={(e) => setHour(+e.target.value)} sx={{ flex: 1 }} />
+          <TextField label="Minute (0-59)" type="number" value={minute} onChange={(e) => setMinute(+e.target.value)} sx={{ flex: 1 }} />
+        </Box>
+        {status && <Alert severity="info" sx={{ mt: 2 }}>{status}</Alert>}
       </Card>
-    </div>
+
+      <Card sx={{ p: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Palette />
+            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>Dark mode</Typography>
+          </Box>
+          <FormControlLabel control={<Switch checked={dark} onChange={toggleTheme} />} label="" />
+        </Box>
+      </Card>
+    </Box>
   )
 }

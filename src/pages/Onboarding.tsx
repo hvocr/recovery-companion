@@ -4,8 +4,8 @@ import { useAuth } from '../hooks/useAuth'
 import { saveProfile, savePlan } from '../lib/db'
 import { generateOptimalPlan } from '../lib/ai'
 import type { Profile } from '../types'
-import { Card, Button, Input, Textarea, PageHeader } from '../components/ui'
-import { User, Stethoscope, Calendar, Target } from 'lucide-react'
+import { Box, Card, CardContent, TextField, Button, Typography, Alert, CircularProgress } from '@mui/material'
+import { Person, MedicalServices, Event, Flag } from '@mui/icons-material'
 
 export default function Onboarding() {
   const { user } = useAuth()
@@ -20,8 +20,7 @@ export default function Onboarding() {
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     if (!user) return
-    setBusy(true)
-    setError(null)
+    setBusy(true); setError(null)
     try {
       const profile: Profile = { uid: user.uid, displayName, condition, startDate, createdAt: new Date().toISOString(), onboarded: true }
       await saveProfile(profile)
@@ -36,44 +35,27 @@ export default function Onboarding() {
   }
 
   return (
-    <div className="mx-auto max-w-md p-5">
-      <PageHeader title="Welcome" subtitle="Let's set up your recovery plan" />
+    <Box sx={{ maxWidth: 480, mx: 'auto', p: 2 }}>
+      <Typography variant="h5" sx={{ fontWeight: 600, mb: 0.5 }}>Welcome</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Let's set up your recovery plan</Typography>
       <Card>
-        <form onSubmit={submit} className="flex flex-col gap-4">
-          <div>
-            <label className="label">Your name</label>
-            <div className="relative">
-              <User className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
-              <Input placeholder="Jane Doe" value={displayName} onChange={(e) => setDisplayName(e.target.value)} className="pl-9" required />
-            </div>
-          </div>
-          <div>
-            <label className="label">Condition</label>
-            <div className="relative">
-              <Stethoscope className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
-              <Input placeholder="e.g. post-surgery, cardiac rehab" value={condition} onChange={(e) => setCondition(e.target.value)} className="pl-9" required />
-            </div>
-          </div>
-          <div>
-            <label className="label">Start date</label>
-            <div className="relative">
-              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
-              <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="pl-9" required />
-            </div>
-          </div>
-          <div>
-            <label className="label">Recovery goals</label>
-            <div className="relative">
-              <Target className="absolute left-3 top-3 text-slate-500" size={16} />
-              <Textarea placeholder="What does recovery look like for you?" value={goals} onChange={(e) => setGoals(e.target.value)} className="pl-9" rows={3} />
-            </div>
-          </div>
-          {error && <p className="text-sm text-red-400">{error}</p>}
-          <Button type="submit" disabled={busy} className="w-full">
-            {busy ? 'Generating plan…' : 'Save and continue'}
-          </Button>
-        </form>
+        <CardContent>
+          <Box component="form" onSubmit={submit} sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <TextField label="Your name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} required
+              slotProps={{ input: { startAdornment: <Person fontSize="small" sx={{ mr: 1, color: 'text.secondary' }} /> } }} />
+            <TextField label="Condition" value={condition} onChange={(e) => setCondition(e.target.value)} required
+              slotProps={{ input: { startAdornment: <MedicalServices fontSize="small" sx={{ mr: 1, color: 'text.secondary' }} /> } }} />
+            <TextField label="Start date" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} required
+              slotProps={{ input: { startAdornment: <Event fontSize="small" sx={{ mr: 1, color: 'text.secondary' }} /> }, inputLabel: { shrink: true } }} />
+            <TextField label="Recovery goals" value={goals} onChange={(e) => setGoals(e.target.value)} multiline rows={3}
+              slotProps={{ input: { startAdornment: <Flag fontSize="small" sx={{ mr: 1, color: 'text.secondary', alignSelf: 'flex-start', mt: 1 }} /> } }} />
+            {error && <Alert severity="error">{error}</Alert>}
+            <Button variant="contained" type="submit" disabled={busy} fullWidth size="large" sx={{ borderRadius: 6, mt: 1 }}>
+              {busy ? <CircularProgress size={20} color="inherit" /> : 'Save and continue'}
+            </Button>
+          </Box>
+        </CardContent>
       </Card>
-    </div>
+    </Box>
   )
 }

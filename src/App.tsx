@@ -1,43 +1,46 @@
+import { Suspense, lazy } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from './hooks/useAuth'
-import Login from './pages/Login'
-import Onboarding from './pages/Onboarding'
-import Dashboard from './pages/Dashboard'
-import LogEntry from './pages/LogEntry'
-import Scanner from './pages/Scanner'
-import Settings from './pages/Settings'
-
+import { Container, Box, CircularProgress } from '@mui/material'
+import BottomNav from './components/BottomNav'
 import { firebaseConfigured } from './lib/firebase'
 
-import BottomNav from './components/BottomNav'
+const Login = lazy(() => import('./pages/Login'))
+const Onboarding = lazy(() => import('./pages/Onboarding'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const LogEntry = lazy(() => import('./pages/LogEntry'))
+const Scanner = lazy(() => import('./pages/Scanner'))
+const Settings = lazy(() => import('./pages/Settings'))
+
+function Fallback() {
+  return <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}><CircularProgress /></Box>
+}
 
 export default function App() {
   const { user, loading } = useAuth()
   if (!firebaseConfigured) {
     return (
-      <div className="mx-auto max-w-md p-6">
-        <h1 className="mb-2 text-2xl font-bold">Recovery Companion</h1>
-        <p className="mb-3 text-sm text-slate-300">
-          Firebase is not configured. To enable login and sync, add your Firebase keys to <code>.env.local</code>
-          (see <code>.env.example</code>), then restart the dev server.
-        </p>
-        <p className="text-xs text-slate-500">The app will run in offline/demo mode without auth.</p>
-      </div>
+      <Container maxWidth="sm" sx={{ py: 4 }}>
+        <h1>Recovery Companion</h1>
+        <p>Firebase is not configured. Add keys to .env.local (see .env.example), then restart.</p>
+      </Container>
     )
   }
-  if (loading) return <div className="flex min-h-screen items-center justify-center">Loading…</div>
+  if (loading) return <Fallback />
   return (
     <BrowserRouter>
-      <div className="mx-auto max-w-md pb-16">
-        <Routes>
-          <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
-          <Route path="/onboard" element={user ? <Onboarding /> : <Navigate to="/login" replace />} />
-          <Route path="/log" element={user ? <LogEntry /> : <Navigate to="/login" replace />} />
-          <Route path="/scan" element={user ? <Scanner /> : <Navigate to="/login" replace />} />
-          <Route path="/settings" element={user ? <Settings /> : <Navigate to="/login" replace />} />
-          <Route path="/" element={user ? <Dashboard /> : <Navigate to="/login" replace />} />
-        </Routes>
-      </div>
+      <Box sx={{ pb: 8, minHeight: '100vh', bgcolor: 'background.default' }}>
+        <Suspense fallback={<Fallback />}>
+          <Routes>
+            <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
+            <Route path="/onboard" element={user ? <Onboarding /> : <Navigate to="/login" replace />} />
+            <Route path="/log" element={user ? <LogEntry /> : <Navigate to="/login" replace />} />
+            <Route path="/scan" element={user ? <Scanner /> : <Navigate to="/login" replace />} />
+            <Route path="/settings" element={user ? <Settings /> : <Navigate to="/login" replace />} />
+            <Route path="/" element={user ? <Dashboard /> : <Navigate to="/login" replace />} />
+          </Routes>
+        </Suspense>
+      </Box>
       {user && <BottomNav />}
     </BrowserRouter>
   )

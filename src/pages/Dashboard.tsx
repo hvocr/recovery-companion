@@ -4,8 +4,8 @@ import { signOut } from 'firebase/auth'
 import { auth } from '../lib/firebase'
 import { getProfile, getRecentDays, getFlags, acknowledgeFlag } from '../lib/db'
 import type { Flag } from '../types'
-import { Card, PageHeader, Button, EmptyState } from '../components/ui'
-import { HeartPulse, LogIn, ScanLine, Target, AlertTriangle, CheckCircle2, TrendingUp } from 'lucide-react'
+import { Box, Card, Typography, Button, Grid, List, ListItem, ListItemText, IconButton, CircularProgress } from '@mui/material'
+import { Favorite, Logout, Add, QrCodeScanner, TrackChanges, Warning, CheckCircle, TrendingUp } from '@mui/icons-material'
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar, CartesianGrid } from 'recharts'
 
 export default function Dashboard() {
@@ -40,101 +40,119 @@ export default function Dashboard() {
 
   if (!onboarded) {
     return (
-      <div className="mx-auto max-w-md p-6">
-        <Card>
-          <EmptyState title="Complete onboarding" description="Set up your recovery profile to get started." icon={<HeartPulse size={40} />} />
-          <Button onClick={() => nav('/onboard')} className="mt-4 w-full">Onboard now</Button>
-        </Card>
-      </div>
+      <Box sx={{ maxWidth: 480, mx: 'auto', p: 2, textAlign: 'center', mt: 6 }}>
+        <Favorite sx={{ fontSize: 48, color: 'primary.main', mb: 2 }} />
+        <Typography variant="h6" sx={{ mb: 1 }}>Complete onboarding</Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Set up your recovery profile to get started.</Typography>
+        <Button variant="contained" onClick={() => nav('/onboard')} sx={{ borderRadius: 6 }}>Onboard now</Button>
+      </Box>
     )
   }
 
   if (loading) {
-    return <div className="flex min-h-[60vh] items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-2 border-cyan-500 border-t-transparent" /></div>
+    return <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}><CircularProgress /></Box>
   }
 
   return (
-    <div className="mx-auto max-w-md p-5">
-      <PageHeader title={`Hi, ${profileName || 'there'}`} subtitle="Here's your recovery overview" action={
-        <button onClick={async () => { if (auth) await signOut(auth); nav('/login') }} className="text-sm text-slate-400 hover:text-slate-200">Sign out</button>
-      } />
+    <Box sx={{ maxWidth: 480, mx: 'auto', p: 2 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+        <Box>
+          <Typography variant="h5" sx={{ fontWeight: 600 }}>Hi, {profileName || 'there'}</Typography>
+          <Typography variant="body2" color="text.secondary">Your recovery overview</Typography>
+        </Box>
+        <IconButton onClick={async () => { if (auth) await signOut(auth); nav('/login') }} size="small">
+          <Logout />
+        </IconButton>
+      </Box>
 
-      <div className="mb-4 grid grid-cols-2 gap-3">
-        <Card className="flex flex-col gap-1">
-          <div className="flex items-center gap-2 text-xs text-slate-400"><TrendingUp size={14} /> Avg adherence</div>
-          <div className="text-2xl font-bold text-cyan-400">{avgAdherence}%</div>
-        </Card>
-        <Card className="flex flex-col gap-1">
-          <div className="flex items-center gap-2 text-xs text-slate-400"><CheckCircle2 size={14} /> Days logged</div>
-          <div className="text-2xl font-bold">{days.length}</div>
-        </Card>
-      </div>
+      <Grid container spacing={2} sx={{ mb: 2 }}>
+        <Grid size={{ xs: 6 }}>
+          <Card sx={{ p: 2 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'text.secondary', mb: 0.5 }}>
+              <TrendingUp fontSize="small" /><Typography variant="caption">Avg adherence</Typography>
+            </Box>
+            <Typography variant="h4" color="primary" sx={{ fontWeight: 600 }}>{avgAdherence}%</Typography>
+          </Card>
+        </Grid>
+        <Grid size={{ xs: 6 }}>
+          <Card sx={{ p: 2 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'text.secondary', mb: 0.5 }}>
+              <CheckCircle fontSize="small" /><Typography variant="caption">Days logged</Typography>
+            </Box>
+            <Typography variant="h4" sx={{ fontWeight: 600 }}>{days.length}</Typography>
+          </Card>
+        </Grid>
+      </Grid>
 
-      <div className="mb-4 flex gap-2">
-        <Button onClick={() => nav('/log')} className="flex-1"><LogIn size={16} /> Log today</Button>
-        <Button variant="ghost" onClick={() => nav('/scan')} className="flex-1"><ScanLine size={16} /> Scan</Button>
-        <Button variant="ghost" onClick={() => nav('/onboard')}><Target size={16} /></Button>
-      </div>
+      <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
+        <Button variant="contained" onClick={() => nav('/log')} startIcon={<Add />} sx={{ flex: 1, borderRadius: 6 }}>Log today</Button>
+        <Button variant="outlined" onClick={() => nav('/scan')} startIcon={<QrCodeScanner />} sx={{ flex: 1, borderRadius: 6 }}>Scan</Button>
+        <Button variant="outlined" onClick={() => nav('/onboard')} startIcon={<TrackChanges />} sx={{ borderRadius: 6 }} />
+      </Box>
 
       {flags.length > 0 && (
-        <Card className="mb-4">
-          <div className="mb-2 flex items-center gap-2 font-semibold"><AlertTriangle size={16} className="text-amber-400" /> Open flags ({flags.length})</div>
-          <div className="flex flex-col gap-2">
+        <Card sx={{ mb: 2, p: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+            <Warning color="warning" fontSize="small" />
+            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>Open flags ({flags.length})</Typography>
+          </Box>
+          <List dense disablePadding>
             {flags.slice(0, 5).map((f) => (
-              <div key={f.id} className={`rounded-xl p-2 text-sm ${f.severity === 'critical' ? 'bg-red-900/30 border border-red-800' : 'bg-amber-900/30 border border-amber-800'}`}>
-                <div className="font-medium">{f.message}</div>
-                <div className="mt-1 flex items-center justify-between text-xs text-slate-400">
-                  <span>{f.date} · {f.severity}</span>
-                  <button onClick={() => ack(f.id)} className="text-cyan-400 hover:underline">Ack</button>
-                </div>
-              </div>
+              <ListItem key={f.id} sx={{ px: 0, py: 0.5, flexDirection: 'column', alignItems: 'stretch' }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
+                  <Typography variant="body2" sx={{ fontWeight: 500 }}>{f.message}</Typography>
+                </Box>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', mt: 0.5 }}>
+                  <Typography variant="caption" color="text.secondary">{f.date} · {f.severity}</Typography>
+                  <Button size="small" onClick={() => ack(f.id)}>Ack</Button>
+                </Box>
+              </ListItem>
             ))}
-          </div>
+          </List>
         </Card>
       )}
 
       {chartData.length > 0 && (
-        <Card className="mb-4">
-          <div className="mb-2 text-sm font-semibold text-slate-300">Medication adherence</div>
-          <ResponsiveContainer width="100%" height={160}>
+        <Card sx={{ mb: 2, p: 2 }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 1 }}>Medication adherence</Typography>
+          <ResponsiveContainer width="100%" height={180}>
             <LineChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-              <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#94a3b8' }} />
-              <YAxis domain={[0, 100]} tick={{ fontSize: 10, fill: '#94a3b8' }} />
-              <Tooltip contentStyle={{ background: '#1e293b', border: '1px solid #334155', borderRadius: 8 }} />
-              <Line type="monotone" dataKey="med" stroke="#22d3ee" strokeWidth={2.5} dot={{ r: 3, fill: '#22d3ee' }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
+              <XAxis dataKey="date" tick={{ fontSize: 10 }} />
+              <YAxis domain={[0, 100]} tick={{ fontSize: 10 }} />
+              <Tooltip />
+              <Line type="monotone" dataKey="med" stroke="#006874" strokeWidth={2.5} dot={{ r: 3 }} />
             </LineChart>
           </ResponsiveContainer>
         </Card>
       )}
 
       {chartData.length > 0 && (
-        <Card className="mb-4">
-          <div className="mb-2 text-sm font-semibold text-slate-300">Pain level</div>
-          <ResponsiveContainer width="100%" height={140}>
+        <Card sx={{ mb: 2, p: 2 }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 1 }}>Pain level</Typography>
+          <ResponsiveContainer width="100%" height={160}>
             <BarChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-              <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#94a3b8' }} />
-              <YAxis domain={[0, 10]} tick={{ fontSize: 10, fill: '#94a3b8' }} />
-              <Tooltip contentStyle={{ background: '#1e293b', border: '1px solid #334155', borderRadius: 8 }} />
-              <Bar dataKey="pain" fill="#f87171" radius={[4, 4, 0, 0]} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
+              <XAxis dataKey="date" tick={{ fontSize: 10 }} />
+              <YAxis domain={[0, 10]} tick={{ fontSize: 10 }} />
+              <Tooltip />
+              <Bar dataKey="pain" fill="#ba1a1a" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </Card>
       )}
 
-      <Card>
-        <div className="mb-2 text-sm font-semibold text-slate-300">Recent days</div>
-        {days.length === 0 && <EmptyState title="No logs yet" description="Tap 'Log today' to start tracking." />}
-        <div className="flex flex-col gap-2">
+      <Card sx={{ p: 2 }}>
+        <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 1 }}>Recent days</Typography>
+        {days.length === 0 && <Typography variant="body2" color="text.secondary">No logs yet. Tap "Log today" to start.</Typography>}
+        <List dense disablePadding>
           {days.map((d) => (
-            <div key={d.date} className="flex items-center justify-between rounded-xl bg-slate-800/60 px-3 py-2 text-sm">
-              <span className="font-medium">{d.date}</span>
-              <span className="text-slate-400">med {d.medAdherence}% · pain {d.pain}</span>
-            </div>
+            <ListItem key={d.date} divider>
+              <ListItemText primary={d.date} secondary={`med ${d.medAdherence}% · pain ${d.pain}`} />
+            </ListItem>
           ))}
-        </div>
+        </List>
       </Card>
-    </div>
+    </Box>
   )
 }
