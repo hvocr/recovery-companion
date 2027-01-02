@@ -12,11 +12,13 @@ const LogEntry = lazy(() => import('./pages/LogEntry'))
 const Scanner = lazy(() => import('./pages/Scanner'))
 const Settings = lazy(() => import('./pages/Settings'))
 
+type Props = { setThemeMode: (m: 'light' | 'dark') => void }
+
 function Fallback() {
   return <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}><CircularProgress /></Box>
 }
 
-export default function App() {
+export default function App({ setThemeMode }: Props) {
   const { user, loading } = useAuth()
   if (!firebaseConfigured) {
     return (
@@ -36,7 +38,7 @@ export default function App() {
             <Route path="/onboard" element={user ? <Onboarding /> : <Navigate to="/login" replace />} />
             <Route path="/log" element={user ? <LogEntry /> : <Navigate to="/login" replace />} />
             <Route path="/scan" element={user ? <Scanner /> : <Navigate to="/login" replace />} />
-            <Route path="/settings" element={user ? <Settings /> : <Navigate to="/login" replace />} />
+            <Route path="/settings" element={user ? <Settings setThemeMode={setThemeMode} /> : <Navigate to="/login" replace />} />
             <Route path="/" element={user ? <Dashboard /> : <Navigate to="/login" replace />} />
           </Routes>
         </Suspense>

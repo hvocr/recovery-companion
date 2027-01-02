@@ -3,7 +3,7 @@ import { requestNotificationPermission, scheduleDailyReminder, cancelReminder, n
 import { Box, Card, Button, Typography, TextField, Alert, Switch, FormControlLabel } from '@mui/material'
 import { Notifications, NotificationsOff, Palette } from '@mui/icons-material'
 
-export default function Settings() {
+export default function Settings({ setThemeMode }: { setThemeMode: (m: 'light' | 'dark') => void }) {
   const [enabled, setEnabled] = useState(false)
   const [hour, setHour] = useState(20)
   const [minute, setMinute] = useState(0)
@@ -36,9 +36,8 @@ export default function Settings() {
   }
 
   function toggleTheme() {
-    const next = dark ? 'light' : 'dark'
+    setThemeMode(dark ? 'light' : 'dark')
     setDark(!dark)
-    ;(window as any).__setThemeMode?.(next)
   }
 
   if (!notificationsSupported()) {

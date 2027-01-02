@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { Box, Card, CardContent, TextField, Button, Typography, InputAdornment, Alert, CircularProgress } from '@mui/material'
-import { Favorite, Mail, Lock } from '@mui/icons-material'
+import { Mail, Lock } from '@mui/icons-material'
 
 export default function Login() {
   const { signIn, signUp } = useAuth()
@@ -28,16 +28,23 @@ export default function Login() {
   }
 
   return (
-    <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: 'background.default' }}>
-      <Card sx={{ width: '100%', maxWidth: 420, p: 1 }}>
+    <Box
+      sx={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        p: 2,
+        bgcolor: 'background.default',
+        backgroundImage: 'radial-gradient(1200px 600px at 10% -10%, rgba(74,91,61,0.18), transparent 60%), radial-gradient(900px 500px at 110% 20%, rgba(169,122,52,0.16), transparent 60%)',
+      }}
+    >
+      <Card sx={{ width: '100%', maxWidth: 440, p: 1.5, borderRadius: 24, overflow: 'hidden' }}>
+        <Box sx={{ px: 1, pt: 1 }}>
+          <Typography variant="h4" sx={{ fontFamily: "'Fraunces', Georgia, serif", textAlign: 'center' }}>Recovery Companion</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', mt: 0.5 }}>Your daily recovery, tracked with care.</Typography>
+        </Box>
         <CardContent>
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 3 }}>
-            <Box sx={{ width: 56, height: 56, borderRadius: 3, display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: 'primary.main', color: 'primary.contrastText', mb: 1.5 }}>
-              <Favorite />
-            </Box>
-            <Typography variant="h5" sx={{ fontWeight: 600 }}>Recovery Companion</Typography>
-            <Typography variant="body2" color="text.secondary">Your daily recovery, tracked.</Typography>
-          </Box>
           <Box component="form" onSubmit={submit} sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <TextField label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required
               slotProps={{ input: { startAdornment: <InputAdornment position="start"><Mail fontSize="small" /></InputAdornment> } }} />

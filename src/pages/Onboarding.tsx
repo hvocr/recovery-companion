@@ -35,9 +35,9 @@ export default function Onboarding() {
   }
 
   return (
-    <Box sx={{ maxWidth: 480, mx: 'auto', p: 2 }}>
-      <Typography variant="h5" sx={{ fontWeight: 600, mb: 0.5 }}>Welcome</Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Let's set up your recovery plan</Typography>
+    <Box sx={{ maxWidth: 520, mx: 'auto', p: 2, backgroundImage: 'radial-gradient(800px 400px at 100% 0%, rgba(169,122,52,0.14), transparent 60%)' }}>
+      <Typography variant="h4" sx={{ fontFamily: "'Fraunces', Georgia, serif", mb: 0.5 }}>Welcome</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Let's set up your recovery plan — it only takes a moment.</Typography>
       <Card>
         <CardContent>
           <Box component="form" onSubmit={submit} sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>

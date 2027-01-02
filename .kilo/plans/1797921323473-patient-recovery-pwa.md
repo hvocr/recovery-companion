@@ -131,3 +131,92 @@
 - Dark/light toggle works and persists across reloads.
 - Mobile viewport (≤480px): bottom nav fixed, charts responsive, no horizontal scroll.
 - Lighthouse PWA score ≥90.
+
+---
+
+## UI Direction: Hybrid Brand (Ellobo-inspired)
+
+**User feedback:** The current MUI UI still reads generic/templated. User wants a polished "Google/Ellobo" feel and selected the hybrid: warm, editorial, brand-forward moments + clean data-forward dashboard. User chose a warm olive/gold/earth palette with a serif display font and clean sans body, and English UI (voice input stays multilingual).
+
+### Decisions (resolved)
+
+| Decision | Chosen | Rationale |
+|---|---|---|
+| Brand palette | Warm olive / gold / earth tones. Primary: `#4a5b3d` (olive), `#8a6d3b`-ish gold accent (`#a97a34`), warm off-white paper `#f7f4ec`, deep earth text `#2f2a21`. Dark: deep olive/charcoal `#1e211a` surfaces, warm light text `#efece4`. | Echoes El Lobo's warm, natural, premium feel; distinct from generic clinical teal. |
+| Typography | Serif display for headlines/brand moments (`Fraunces` or `DM Serif Display` via @fontsource) + clean sans for body/data (`Manrope` or `Inter` via @fontsource). Data (numbers, tables) stays sans for legibility. | Editorial warmth without sacrificing data legibility. |
+| Imagery | No stock patient photos. Use warm CSS gradients, subtle patterns, and simple inline SVG illustrations/icons for hero and empty states. Avoids generic/stigmatizing imagery and keeps bundle small. | Ethical + lightweight; consistent with a data app. |
+| Surfaces | Brand/editorial (serif headlines, large type, warm gradients, breathing room, premium pacing) on Login, Onboarding, empty states, and low-stakes moments. Data-forward (dense but legible, sans numerals, cards, charts) on Dashboard and LogEntry. | Matches "hybrid" choice; data must stay legible. |
+| Charts | Keep Recharts but re-theme with warm palette (olive primary, gold accent, muted error red). | Consistency with warm palette. |
+| Fonts | `Fraunces` (serif display, via @fontsource) + `Manrope` (clean sans body/data, via @fontsource), self-hosted, no runtime Google Fonts. | Editorial warmth + legible data, performance/offline friendly. |
+
+### Tasks
+
+1. Install `@fontsource/fraunces` (or DM Serif Display) and `@fontsource/manrope` (or Inter). Include the weights needed (e.g., Fraunces 400/600, Manrope 400/500/600).
+2. Update `src/theme.ts`: apply warm olive/gold/earth palette (light + dark), set serif display for `h1/h2/h3` and sans for `body`, adjust shape/elevation to feel more editorial (slightly larger radii, softer shadows). Keep MUI structure.
+3. Apply brand-forward editorial layout on `Login` and `Onboarding`: warm hero area, serif headline, generous spacing, gradient/pattern background, large type. (Reusing current components.)
+4. Apply warm surfaces/typography to empty states, celebration/success moments, and Settings; keep Dashboard/LogEntry data-forward with warm surface and sans numerals, serif section titles only.
+5. Re-theme Recharts with warm olive/gold/muted-red tokens.
+6. Verify dark mode retains a warm (not washed-out) look.
+7. Typecheck + build + visual check on mobile; confirm no generic "clinical blue" dominates.
+
+### Risks
+
+- Data legibility on warm backgrounds → ensure sufficient contrast; keep numerals sans and use accessible contrast ratios (test WCAG AA for text).
+- Font bundle size / extra FOUT → self-host @fontsource (subset weights), preload critical font.
+- Dark warm palette may feel muddy → test contrast and use warm light text rather than pure white.
+
+### Validation
+
+- `npm run typecheck`, `npm run lint`, `npm run build` pass.
+- Login/Onboarding render in the warm editorial style (serif headings, warm palette, gradient/pattern background).
+- Dashboard remains data-forward and legible (sans numerals, charts in warm palette).
+- Dark mode has adequate contrast and still reads warm.
+- Fonts load offline (self-hosted) and there's no layout shift (font-display/swap configured).
+- Mobile viewport looks correct; no horizontal scroll.
+
+---
+
+## AI Feature: Predictive Risk Scoring
+
+**Goal:** Add an AI-driven deterioration-risk assessment that predicts the risk of the patient's status worsening, surfaced on the dashboard with contributing factors and a recommendation — demonstrating LLM analytics, structured output, and a non-LLM fallback.
+
+### Decisions (resolved)
+
+| Decision | Chosen | Rationale |
+|---|---|---|
+| Model | OpenAI `gpt-4o-mini` via chat completions, structured JSON output | Cheap, fast, reliable structured JSON for this task |
+| Input | Recent 14 daily logs (metrics), open flags, and a compact trend summary | Enough context without huge prompts |
+| Output schema | `{ riskLevel: 'low'\|'medium'\|'high', score: 0-100, confidence: 0-1, factors: string[], recommendation: string }` | Typed, structured, easy to render; enables automated testing of parsing |
+| Trigger | Computed on dashboard load (cached per uid+day in Firestore `riskDocs/{uid}/days/{date}`) | Avoids per-render calls; on app open / after new log |
+| Cost control | Cache result per (uid, date); only recompute when a new log is saved or the day changes; respect an optional max calls/day | Minimal API usage |
+| Fallback | If no API key / API error / invalid JSON → deterministic heuristic scorer (same schema) using thresholds (e.g., avg adherence, pain trend, low steps, open critical flags) | App always works; LLM is an enhancement not a dependency |
+| Where LLM key lives | Currently client-side via `VITE_OPENAI_API_KEY` (as for plan generation). Production note: move to a serverless function to avoid exposing the key | Consistent with existing AI approach; flagged for hardening |
+| Where results surface | Dashboard: a "Risk Assessment" card with risk level badge, score, confidence bar, contributing factors, and recommendation. When risk is high, also create a twin flag (reusing the existing `flags/{uid}/flags/{id}` collection, `metric: 'risk'`, severity per level) so it appears in the dashboard's open-flags list and can be acknowledged. | Simple, actionable, and ties AI output into the existing flagging/ack workflow |
+| Heuristic spec (fallback) | Start `score = 0`. Add for: avg medAdherence < 60 → +20, < 40 → +35; pain > 7 → +20, > 9 → +30; steps < 1000 → +15; sleep < 4 → +15; any open critical flag → +15; 3-day declining adherence (trend) → +15. Clamp 0-100. riskLevel: high if >= 60, medium if 30-59, low if < 30. confidence = 1.0 (heuristic) | Deterministic, testable, no LLM dependency |
+
+### Tasks
+
+1. Add `src/lib/risk.ts`: `buildSummary(days, flags)` (compact text/JSON), `heuristicRisk(summary)` (deterministic, same schema), and `predictRisk(days, flags)` (calls OpenAI with structured response, parses, validates; falls back to heuristic on failure).
+2. Add Firestore helpers: `getRisk(uid, date)`, `saveRisk(uid, date, result)` in `src/lib/db.ts`.
+3. Add a `useRisk` hook (or inline in Dashboard): load/cached risk for today or recompute when new log saved; show a new "Risk Assessment" card on Dashboard (badge, score, confidence, factors, recommendation).
+4. Wire risk computation into LogEntry submit (after saving a log) and dashboard load (if no cached risk).
+5. Tests: unit-test `buildSummary` (non-empty, includes adherence/pain/flags), `heuristicRisk` (deterministic for given inputs), and `predictRisk` with mocked fetch (success path parses JSON; failure path returns heuristic; invalid JSON → heuristic).
+6. UI: Risk Assessment card with MUI `Chip`/`LinearProgress`/list; color-coded by risk level; refresh button that bypasses cache.
+7. When computed risk is 'high', persist a twin flag (`flags/{uid}/flags/{id}` with `metric: 'risk'`, `severity: 'critical'` for high / `'warning'` otherwise, referencing the risk result). Update LogEntry/dashboard wiring so a newly created flag appears in open flags.
+8. Optional: a "why this score" tooltip listing factors; ensure no clinical claims (disclaimer).
+
+### Risks
+
+- LLM key exposed client-side → move to a serverless function (Cloud Function) before production; currently flagged.
+- LLM returns malformed JSON → strict parse + schema validation + heuristic fallback (already planned).
+- Cost/spam if recomputed often → caching per (uid,date) + optional daily cap.
+- Over-trust in AI → show confidence and factors; include a disclaimer that it's decision support, not medical advice.
+
+### Validation
+
+- `npm run typecheck`, `npm run lint`, `npm run build` pass.
+- Unit tests cover summary builder, heuristic scoring, and predictRisk success/failure/invalid-JSON paths.
+- Dashboard shows a risk card with correct schema rendering; clicking refresh recomputes; new log triggers recompute.
+- Heuristic path works with no API key (offline/invalid key) and matches expected thresholds.
+- When a high/medium risk result is produced, a corresponding flag is created and appears in open flags (and can be acknowledged).
+- Manual test: with key present, risk reflects a high-pain/low-adherence day; with key absent, heuristic still renders and flags appropriately.

@@ -114,14 +114,14 @@ export default function Dashboard() {
 
       {chartData.length > 0 && (
         <Card sx={{ mb: 2, p: 2 }}>
-          <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 1 }}>Medication adherence</Typography>
+          <Typography variant="subtitle1" sx={{ fontFamily: "'Fraunces', Georgia, serif", mb: 1 }}>Medication adherence</Typography>
           <ResponsiveContainer width="100%" height={180}>
             <LineChart data={chartData}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
               <XAxis dataKey="date" tick={{ fontSize: 10 }} />
               <YAxis domain={[0, 100]} tick={{ fontSize: 10 }} />
               <Tooltip />
-              <Line type="monotone" dataKey="med" stroke="#006874" strokeWidth={2.5} dot={{ r: 3 }} />
+              <Line type="monotone" dataKey="med" stroke="#4a5b3d" strokeWidth={2.5} dot={{ r: 3 }} />
             </LineChart>
           </ResponsiveContainer>
         </Card>
@@ -129,14 +129,14 @@ export default function Dashboard() {
 
       {chartData.length > 0 && (
         <Card sx={{ mb: 2, p: 2 }}>
-          <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 1 }}>Pain level</Typography>
+          <Typography variant="subtitle1" sx={{ fontFamily: "'Fraunces', Georgia, serif", mb: 1 }}>Pain level</Typography>
           <ResponsiveContainer width="100%" height={160}>
             <BarChart data={chartData}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
               <XAxis dataKey="date" tick={{ fontSize: 10 }} />
               <YAxis domain={[0, 10]} tick={{ fontSize: 10 }} />
               <Tooltip />
-              <Bar dataKey="pain" fill="#ba1a1a" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="pain" fill="#b3392e" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </Card>
