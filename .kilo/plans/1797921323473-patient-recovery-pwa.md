@@ -220,3 +220,17 @@
 - Heuristic path works with no API key (offline/invalid key) and matches expected thresholds.
 - When a high/medium risk result is produced, a corresponding flag is created and appears in open flags (and can be acknowledged).
 - Manual test: with key present, risk reflects a high-pain/low-adherence day; with key absent, heuristic still renders and flags appropriately.
+
+## Progress (as of 2027-01-02)
+
+- **MUI v3 redesign**: complete (theme, pages, code-splitting, Tailwind removed).
+- **Hybrid Brand direction**: complete. Warm olive/gold palette in `src/theme.ts` (light + dark), Fraunces/Manrope self-hosted and wired in `src/main.tsx`, editorial Login/Onboarding, Recharts re-themed to olive `#4a5b3d` / muted red `#b3392e`.
+- **AI Predictive Risk Scoring**: implemented.
+  - `src/lib/risk.ts`: `buildSummary`, `heuristicRisk` (per spec thresholds, clamped, 1.0 confidence), `predictRisk` (OpenAI `gpt-4o-mini`, `response_format: json_object`, zod-validated, heuristic fallback on missing key/HTTP error/invalid JSON/schema violation).
+  - `src/lib/riskSync.ts`: `refreshRiskFor(date)` — loads 14 days + 50 flags, computes, caches in `riskDocs/{uid}/days/{date}`, and creates a `metric: 'risk'` critical flag when high (deduped per date).
+  - `src/lib/db.ts`: `getRisk`/`saveRisk`/`ensureRiskFlag`.
+  - `src/pages/Dashboard.tsx`: "Risk assessment" card (badge, score/100, confidence, LinearProgress, factors, recommendation, disclaimer, refresh that bypasses cache); loads cached risk or computes on mount.
+  - `src/pages/LogEntry.tsx`: recomputes and persists risk for today after saving a log.
+  - `src/types.ts`: `FlagMetric = MetricId | 'risk'`, `RiskResult`, `RiskSummary`.
+  - `src/lib/risk.test.ts`: 13 tests covering summary filtering/slicing, heuristic thresholds/trend/clamp, and `predictRisk` success + invalid JSON + HTTP error + malformed schema + missing key. Total suite: 22 tests passing.
+- Remaining (non-blocking): move `VITE_OPENAI_API_KEY` behind a serverless function before production; code-split the heavy Dashboard/Scanner chunks; verify dark-mode/mobile visually on a device (typecheck/lint/build/tests all pass).

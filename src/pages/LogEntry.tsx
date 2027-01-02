@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { saveDailyLog, getDailyLog, saveFlag, getPlan } from '../lib/db'
+import { refreshRiskFor } from '../lib/riskSync'
 import { evaluateDay, todayKey } from '../lib/twin'
 import { createVoiceRecognizer, isVoiceSupported } from '../lib/voice'
 import type { DailyLog } from '../types'
@@ -61,6 +62,7 @@ export default function LogEntry() {
         const flags = evaluateDay(log, plan)
         await Promise.all(flags.map((f) => saveFlag(f)))
       }
+      await refreshRiskFor(today)
       nav('/')
     } catch (err: any) {
       setError(err?.message ?? 'Save failed')

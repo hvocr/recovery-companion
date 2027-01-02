@@ -1,4 +1,4 @@
-import type { DailyLog, Flag, OptimalPlan, Profile, ScanLog } from '../types'
+import type { DailyLog, Flag, OptimalPlan, Profile, RiskResult, ScanLog } from '../types'
 import { auth, db } from './firebase'
 import {
   collection,
@@ -111,4 +111,39 @@ export async function acknowledgeFlag(id: string): Promise<void> {
   if (snap.exists()) {
     await setDoc(ref, { ...snap.data(), acknowledged: true }, { merge: true })
   }
+}
+
+export async function getRisk(date: string): Promise<RiskResult | null> {
+  if (NO_DB) return null
+  const u = uid()
+  if (!u) return null
+  const snap = await getDoc(doc(db!, 'riskDocs', u, 'days', date))
+  return snap.exists() ? (snap.data() as RiskResult) : null
+}
+
+export async function saveRisk(date: string, result: RiskResult): Promise<void> {
+  if (NO_DB) return
+  const u = uid()
+  if (!u) return
+  await setDoc(doc(db!, 'riskDocs', u, 'days', date), { ...result, date, updatedAt: new Date().toISOString() }, { merge: true })
+}
+
+export async function ensureRiskFlag(date: string, result: RiskResult): Promise<void> {
+  if (result.riskLevel !== 'high') return
+  if (NO_DB) return
+  const u = uid()
+  if (!u) return
+  const existing = await getFlags(50)
+  if (existing.some((f) => f.metric === 'risk' && f.date === date && !f.acknowledged)) return
+  await saveFlag({
+    id: crypto.randomUUID(),
+    date,
+    metric: 'risk',
+    actual: result.score,
+    target: 'high risk (score >= 60)',
+    severity: 'critical',
+    message: `Predicted high deterioration risk (score ${result.score}). ${result.recommendation}`,
+    createdAt: new Date().toISOString(),
+    acknowledged: false,
+  })
 }

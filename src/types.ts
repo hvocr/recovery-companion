@@ -39,16 +39,31 @@ export interface ScanLog {
   scannedAt: string
 }
 
+export type FlagMetric = MetricId | 'risk'
+
 export interface Flag {
   id: string
   date: string
-  metric: MetricId
+  metric: FlagMetric
   actual: number
   target: string
   severity: 'warning' | 'critical'
   message: string
   createdAt: string
   acknowledged: boolean
+}
+
+export interface RiskResult {
+  riskLevel: 'low' | 'medium' | 'high'
+  score: number
+  confidence: number
+  factors: string[]
+  recommendation: string
+}
+
+export interface RiskSummary {
+  days: DailyLog[]
+  flags: Flag[]
 }
 
 export interface Profile {
